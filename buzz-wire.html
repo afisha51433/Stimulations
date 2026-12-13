@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>電流急急棒 接線模擬</title>
+<meta name="claude:search" content="給國中九年級學生練習電流急急棒專題的接線模擬網頁。上方是可操作的參考電路圖，下方是 21×10 公分木板的自由配線區，可拖曳真實比例的繼電器、開關、電阻、紅光 LED、蜂鳴器與電池盒，拉出有轉折的整齊配線並測試電路，還能匯出配線圖 PNG。類似電路模擬器。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1d2330;--mut:#667085;--line:#d9dde5;--board:#e6f1e0;--zone:#fff1bf;--acc:#2563eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151b;--card:#1b2029;--ink:#e8ebf1;--mut:#9aa3b2;--line:#323a48;--board:#1f2d22;--zone:#3b3418;--acc:#6aa0ff}}
+:root[data-theme="dark"]{--bg:#12151b;--card:#1b2029;--ink:#e8ebf1;--mut:#9aa3b2;--line:#323a48;--board:#1f2d22;--zone:#3b3418;--acc:#6aa0ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.hit{fill:transparent;stroke:var(--mut);stroke-width:1.2;stroke-dasharray:4 4;opacity:.7;cursor:pointer;touch-action:none}#sch{user-select:none}
+.fl{stroke-dasharray:.1 9.9;animation:fl .7s linear infinite}@keyframes fl{to{stroke-dashoffset:-10}}
+h2{margin:0 0 6px;font-size:17px}
+svg{display:block;width:100%;height:100%}
+.note{color:var(--mut);font-size:13px;margin:6px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+button{font:inherit;padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+#touch{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600;user-select:none;touch-action:none}
+#ws{touch-action:none;background:var(--card);border-radius:8px;user-select:none}
+#st{display:grid;gap:6px}
+.chip{border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:14px}
+.chip b{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.ok{border-color:#2f9e44;background:rgba(47,158,68,.12)}.bad{border-color:#e5484d;background:rgba(229,72,77,.12)}
+.P{stroke:#e5484d}.C{stroke:#f08c00}.B{stroke:#3b82f6}
+text{fill:var(--ink)}
+.app{display:grid;grid-template-rows:minmax(0,36fr) minmax(0,64fr);gap:8px;height:100vh;height:100dvh;padding:8px;box-sizing:border-box}
+.row{display:grid;grid-template-columns:196px minmax(0,1fr) 196px;gap:8px;min-height:0}
+.card{display:flex;padding:6px;min-height:0}
+.side{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.side h2{font-size:15px;margin:0}.side .note{margin:0;font-size:12px}.side button{width:100%;text-align:left;padding:5px 9px}.side label{font-size:13px}
+.side input[type=text]{width:100%;box-sizing:border-box;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.pri{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important;font-weight:600}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;z-index:9;color:#fff;padding:12px;text-align:center}#ov[hidden]{display:none}#ov img{max-width:92vw;max-height:74vh;background:#fff;border-radius:6px}
+@media(max-width:760px),(max-height:480px){.app{height:auto}.row{grid-template-columns:1fr}.card svg{height:auto}}
+</style></head><body>
+<div class="app">
+<div class="row">
+<aside class="side"><h2>參考電路圖</h2><p class="note"><b>操作：</b>點虛線框的蹺板開關切換 ON／OFF；按住測試棒＝碰到迷宮；按住按壓開關＝按下復位。亮點會沿著有電流的導線流動。</p></aside>
+<main class="card"><svg id="sch" viewBox="0 0 840 320" font-size="13" text-anchor="middle">
+<g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path class="P" d="M50 40H300V185H350M180 40V66M50 40V62"/>
+<path class="C" d="M260 78V100H294a6 6 0 0 1 12 0H600V150H760M410 100V135M520 150H600M640 150V185M640 225V250M640 276V300M760 150V209M760 241V300"/>
+<path class="B" d="M50 255V300H760M410 235V300"/>
+<g stroke="currentColor" style="color:var(--ink)"><path d="M50 98V135M36 135H64M43 143H57M50 143V205M50 230H68M68 222V238"/><circle cx="50" cy="62" r="3"/><circle cx="50" cy="98" r="3"/><circle cx="50" cy="205" r="3"/><circle cx="50" cy="255" r="3"/><line id="sSw" x1="50" y1="98" x2="36" y2="66"/><path id="sBt" d="M50 205V255"/>
+<rect x="632" y="185" width="16" height="40"/><path id="sLed" d="M628 250H652L640 272Z"/><path d="M628 274H652"/><circle id="sBz" cx="760" cy="225" r="16"/></g>
+<path id="sT" class="C" stroke-dasharray="4 5" d="M186 72H254"/>
+<circle class="P" cx="180" cy="72" r="6"/><circle class="C" cx="260" cy="72" r="6"/>
+<rect id="sRb" x="330" y="105" width="220" height="160" rx="5" stroke="#2b8ad6"/>
+<path stroke="#2b8ad6" d="M410 135V155a10 10 0 0 1 0 20a10 10 0 0 1 0 20a10 10 0 0 1 0 20V235"/>
+<line id="sLv" x1="350" y1="185" x2="520" y2="225" stroke="#2b8ad6" stroke-width="3"/>
+<g fill="var(--card)" stroke="#2b8ad6"><circle cx="350" cy="185" r="5"/><circle cx="410" cy="135" r="5"/><circle cx="410" cy="235" r="5"/><circle cx="520" cy="150" r="5"/><circle cx="520" cy="225" r="5" stroke-dasharray="2 2"/></g>
+</g>
+<g fill="var(--ink)"><circle cx="180" cy="40" r="3.5"/><circle cx="410" cy="100" r="3.5"/><circle cx="600" cy="150" r="3.5"/><circle cx="640" cy="150" r="3.5"/><circle cx="410" cy="300" r="3.5"/><circle cx="640" cy="300" r="3.5"/></g>
+<g>
+<text x="88" y="84" text-anchor="start">蹺板總開關</text><text x="74" y="144" text-anchor="start">電池</text><text x="26" y="133" font-weight="700">＋</text><text x="112" y="226" text-anchor="start">按壓開關</text><text x="112" y="242" font-size="11" text-anchor="start" fill="var(--mut)">（常閉・復位）</text>
+<text x="180" y="30">測試棒</text><text x="260" y="56">迷宮</text>
+<text x="440" y="284" font-weight="700" fill="#2b8ad6">繼電器</text><text x="350" y="172" font-size="11">COM</text><text x="520" y="138" font-size="11">NO</text><text x="520" y="246" font-size="11">NC</text><text x="520" y="260" font-size="10" fill="var(--mut)">（本題不接）</text><text x="428" y="190" font-size="11" text-anchor="start">線圈</text>
+<text x="662" y="210" font-size="12" text-anchor="start">電阻</text><text x="662" y="268" font-size="12" text-anchor="start">紅光LED</text><text x="782" y="229" font-size="12" text-anchor="start">蜂鳴器</text><text x="760" y="219" font-size="11">＋</text>
+</g>
+<rect id="hSw" class="hit" x="22" y="52" width="60" height="56" rx="8"/><rect id="hBt" class="hit" x="22" y="195" width="80" height="70" rx="8"/><circle id="hRod" class="hit" cx="180" cy="66" r="22"/>
+<g id="flow" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 1.5px #000);pointer-events:none"></g></svg></main>
+<aside class="side"><div id="why" class="chip"></div><p class="note">線色：<span style="color:#e5484d">紅</span>＝電源正極側、<span style="color:#f08c00">橘</span>＝繼電器自保持／輸出端、<span style="color:#3b82f6">藍</span>＝負極側（同色＝同一接點）。</p></aside>
+</div>
+<div class="row">
+<aside class="side"><h2>配線工作區</h2><p class="note">木板 21×10 cm，1 格＝1 cm；測試棒、蹺板開關、電池在板外。</p>
+<button id="rot">旋轉選取零件 (R)</button><button id="tidy">選取的線：整理成直角</button><button id="del">刪除選取的線 (Del)</button><button id="clr">清除全部配線</button><button id="rst">零件歸位</button>
+<label><input type="checkbox" id="orth" checked> 自動直角走線</label><label><input type="checkbox" id="snap" checked> 轉折點對齊 2.5 mm 格點</label><label><input type="checkbox" id="snd" checked> 蜂鳴器聲音</label>
+<input type="text" id="nm" placeholder="姓名／座號（匯出時印在圖上）"><button id="exp" class="pri">匯出配線圖 PNG</button></aside>
+<main class="card"><svg id="ws" viewBox="-16 -10 242 162" font-size="3.0" text-anchor="middle"><g id="stat"></g><g id="dyn"></g></svg></main>
+<aside class="side"><button id="touch">按住：測試棒碰到迷宮</button><div id="st"></div><p class="note"><b>拉線：</b>從接腳拖出，放開在空白處＝加一個轉折點，繼續點空白處加轉折，最後點另一個接腳完成（Esc／右鍵取消）。點選線後可拖轉折點，在線上拖曳新增轉折，雙擊轉折點刪除。</p></aside>
+</div></div>
+<div id="ov" hidden><img id="ovi" alt="配線圖"><div>電腦請按右鍵、手機或平板請長按圖片「儲存圖片」，再上傳到 Classroom</div><button id="ovc">關閉</button></div>
+<script>
+const $=s=>document.querySelector(s),svg=$('#ws');
+const PIN={relay:{c1:[-3.9,-4.3],c2:[-3.9,6],com:[-7.6,1],no:[6.4,-2.5],nc:[6.2,4.5]},sw:{a:[-4,10],b:[4,10]},btn:{a:[-3,6.5],b:[3,6.5]},res:{a:[-6.35,0],b:[6.35,0]},led:{a:[-1.27,6],k:[1.27,6]},bz:{p:[-3.8,8],n:[3.8,8]},bat:{p:[-37,-6],n:[-37,6]},rod:{p:[0,0]},mz1:{p:[0,0]},mz2:{p:[0,0]}};
+const LBL={'relay.com':'COM','relay.no':'NO','relay.nc':'NC','led.a':'＋','led.k':'－','bz.p':'＋','bz.n':'－','bat.p':'＋','bat.n':'－'};
+const NAME={relay:'繼電器',sw:'蹺板開關',btn:'按壓開關',res:'電阻',led:'紅光LED',bz:'蜂鳴器',bat:'電池盒',rod:'測試棒',mz1:'迷宮端點(5mm孔)',mz2:'迷宮端點(5mm孔)'};
+const HOME={relay:[85,122],btn:[110,122],bz:[132,122],led:[152,120],sw:[200,128],res:[175,134],bat:[35,128],rod:[216,112],mz1:[50,50],mz2:[160,50]};
+let parts={},wires=[],S={sw:false,btn:false,touch:false,relay:false},selP=null,selW=null,drag=null,res={};
+function home(){Object.keys(HOME).forEach(k=>parts[k]={x:HOME[k][0],y:HOME[k][1],r:0,fixed:k=='mz1'||k=='mz2'})}home();
+const COL=['#e5484d','#f08c00','#2f9e44','#1c7ed6','#ae3ec9','#0c8599','#d6336c','#5c940d'];
+function wp(id){const[n,k]=id.split('.'),p=parts[n],[x,y]=PIN[n][k],a=p.r*Math.PI/180;return[p.x+x*Math.cos(a)-y*Math.sin(a),p.y+x*Math.sin(a)+y*Math.cos(a)]}
+const ALL=Object.keys(PIN).flatMap(n=>Object.keys(PIN[n]).map(k=>n+'.'+k));
+function near(x,y){let b=null,d=2.6;ALL.forEach(id=>{const[a,c]=wp(id),m=Math.hypot(a-x,c-y);if(m<d){d=m;b=id}});return b}
+// static board
+(function(){const k='stroke="var(--mut)" stroke-width=".12" opacity=".5"';let g='<rect x="0" y="0" width="210" height="100" rx="2" fill="var(--board)" stroke="var(--mut)" stroke-width=".5"/>';
+for(let i=1;i<21;i++)g+=`<line x1="${i*10}" y1="0" x2="${i*10}" y2="100" ${k}/>`;for(let i=1;i<10;i++)g+=`<line x1="0" y1="${i*10}" x2="210" y2="${i*10}" ${k}/>`;
+g+='<path d="M50 50C70 20 90 80 105 50S140 25 160 50" fill="none" stroke="#d9a400" stroke-width=".6" stroke-dasharray="2 1.5"/><text x="105" y="72" font-size="3.8">迷宮造型做在木板正面，兩端穿過 5 mm 孔（距左、右邊各 5 cm）</text><text x="105" y="-3" font-size="3.2" fill="var(--mut)">21 cm</text><text x="-5" y="50" font-size="3.2" fill="var(--mut)" transform="rotate(-90 -5 50)">10 cm</text><text x="105" y="106" font-size="3.2" fill="var(--mut)">▼ 木板外：測試棒、蹺板開關、電池盒與其他零件 ▼</text>';
+$('#stat').innerHTML=g})();
+function pins(n,on){return Object.keys(PIN[n]).map(k=>{const[x,y]=PIN[n][k],id=n+'.'+k,l=LBL[id];return `<circle cx="${x}" cy="${y}" r="1" fill="#f2c200" stroke="#7a5b00" stroke-width=".25"><title>${NAME[n]}</title></circle>`+(l?`<text x="${n=='bat'?x-2.4:x+(n=='relay'?(x<0?-2.6:2.6):0)}" y="${n=='bat'?y+.8:y+(n=='relay'?.8:(y>0?3.4:-1.6))}" font-size="2.5">${l}</text>`:'')}).join('')}
+function body(n){const R=res;switch(n){
+case'relay':return `<rect x="-9.5" y="-7.75" width="19" height="15.5" rx="1" fill="#2b6cb0"/><text y="-.5" fill="#fff" font-size="2.8" style="fill:#fff">5V 繼電器</text><text y="2.3" style="fill:${S.relay?'#9f9':'#cde'}" font-size="2.5">${S.relay?'吸合 COM↔NO':'釋放 COM↔NC'}</text><text x="-3.9" y="-5.6" style="fill:#fff" font-size="2.0">線圈</text>`;
+case'sw':return `<rect x="-10.5" y="-7.5" width="21" height="15" rx="1.5" fill="#222"/><rect data-knob="1" x="-8" y="-5" width="16" height="10" rx="1" fill="${S.sw?'#d33':'#8a8a8a'}" stroke="#000" stroke-width=".25" style="cursor:pointer"/><text y="1.2" font-size="3.8" style="fill:#fff;pointer-events:none">${S.sw?'I  ON':'O  OFF'}</text><line x1="-4" y1="7.5" x2="-4" y2="10" stroke="#999" stroke-width=".5"/><line x1="4" y1="7.5" x2="4" y2="10" stroke="#999" stroke-width=".5"/><text y="-9" font-size="3.0">蹺板開關</text>`;
+case'btn':return `<rect x="-6" y="-6" width="12" height="12" rx="1" fill="#1f2a4a"/><circle data-cap="1" r="${S.btn?2.6:3.4}" fill="${S.btn?'#789':'#9ab'}" stroke="#000" stroke-width=".25" style="cursor:pointer"/><text y="-7" font-size="2.5">復位(常閉)</text><line x1="-3" y1="6" x2="-3" y2="6.5" stroke="#999"/><line x1="3" y1="6" x2="3" y2="6.5" stroke="#999"/>`;
+case'res':return `<line x1="-6.35" x2="6.35" stroke="#999" stroke-width=".5"/><rect x="-3.15" y="-1.2" width="6.3" height="2.4" rx="1" fill="#e8c88a"/><rect x="-1.9" y="-1.2" width=".5" height="2.4" fill="#a33"/><rect x="-.8" y="-1.2" width=".5" height="2.4" fill="#222"/><rect x=".3" y="-1.2" width=".5" height="2.4" fill="#a60"/><text y="-2.4" font-size="2.5">電阻</text>`;
+case'led':const c=R.burn?'#444':R.led?'#ff3b3b':'#a22';return (R.led?'<circle cy="-1" r="6" fill="rgba(255,60,60,.4)"/>':'')+`<line x1="-1.27" y1="2" x2="-1.27" y2="6" stroke="#aaa" stroke-width=".4"/><line x1="1.27" y1="2" x2="1.27" y2="5" stroke="#aaa" stroke-width=".4"/><rect x="-3.1" y="0" width="6.2" height="1.2" fill="${c}"/><path d="M-2.9 0a2.9 2.9 0 0 1 5.8 0z" transform="translate(0,0)" fill="${c}"/><rect x="-2.9" y="-3" width="5.8" height="3" fill="${c}"/><circle cy="-3" r="2.9" fill="${c}"/><text y="-7.2" font-size="2.5">紅LED${R.burn?' 燒壞!':''}</text>`;
+case'bz':return `<circle r="6" fill="#2a2a2a"/><circle r="1" fill="#000"/>${R.bz?'<path d="M7 -3a8 8 0 0 1 0 6M9 -5a11 11 0 0 1 0 10" fill="none" stroke="#f5a" stroke-width=".5"/>':''}<text y="-7.2" font-size="2.5">蜂鳴器</text><line x1="-3.8" y1="5" x2="-3.8" y2="8" stroke="#999" stroke-width=".4"/><line x1="3.8" y1="5" x2="3.8" y2="8" stroke="#999" stroke-width=".4"/>`;
+case'bat':return `<rect x="-29" y="-15.5" width="58" height="31" rx="2" fill="#4a4d52"/><text y="1" style="fill:#fff" font-size="3.8">電池盒</text><path d="M-29 -6H-37" stroke="#e33" stroke-width=".7"/><path d="M-29 6H-37" stroke="#111" stroke-width=".7"/>`;
+case'rod':return `<line y2="3" stroke="#999" stroke-width=".5"/><rect x="-2.5" y="3" width="5" height="17" rx="1.5" fill="#333"/><line y1="20" y2="24" stroke="#bbb" stroke-width=".6"/><circle cy="26" r="2.6" fill="none" stroke="#c9a227" stroke-width=".7"/><text x="5" y="12" font-size="3.2" text-anchor="start">測試棒</text>`;
+default:return `<text y="-3" font-size="3.0">${NAME[n]}</text>`}}
+function nets(R,on){const P={},f=x=>{if(!(x in P))P[x]=x;return P[x]===x?x:(P[x]=f(P[x]))},u=(a,b)=>{P[f(a)]=f(b)};
+wires.forEach(w=>u(w[0],w[1]));if(S.sw)u('sw.a','sw.b');if(!S.btn)u('btn.a','btn.b');u('mz1.p','mz2.p');if(S.touch)u('rod.p','mz1.p');u('relay.com',on?'relay.no':'relay.nc');if(R)u('res.a','res.b');return f}
+function sim(){let on=S.relay,g=nets(0,on),short=g('bat.p')==g('bat.n');res={short};
+if(!short){for(let i=0;i<6;i++){const f=nets(1,on),p=f('bat.p'),n=f('bat.n'),cp=(f('relay.c1')==p&&f('relay.c2')==n)||(f('relay.c1')==n&&f('relay.c2')==p);if(cp==on)break;on=cp}}else on=false;
+S.relay=on;const f=nets(1,on),h=nets(0,on),p=f('bat.p'),n=f('bat.n');
+if(!short){res.burn=h('led.a')==h('bat.p')&&h('led.k')==h('bat.n');res.led=!res.burn&&f('led.a')==p&&f('led.k')==n;res.bz=f('bz.p')==p&&f('bz.n')==n}
+res.coil=on}
+let ac,osc;function beep(on){try{if(on&&$('#snd').checked){if(!ac)ac=new AudioContext();if(!osc){osc=ac.createOscillator();const g=ac.createGain();g.gain.value=.04;osc.type='square';osc.frequency.value=2000;osc.connect(g);g.connect(ac.destination);osc.start()}}else if(osc){osc.stop();osc=null}}catch(e){}}
+function draw(){sim();beep(res.bz);
+let h='';Object.keys(parts).forEach(n=>{const p=parts[n];h+=`<g data-part="${n}" transform="translate(${p.x} ${p.y}) rotate(${p.r})" ${selP==n?'style="filter:drop-shadow(0 0 1px #2563eb) drop-shadow(0 0 1px #2563eb)"':''}>${n=='mz1'||n=='mz2'?'<circle r="2.5" fill="var(--card)" stroke="#7a5b00" stroke-width=".4"/><circle r="1" fill="#f2c200"/><text y="-4" font-size="3.2">迷宮端點</text>':body(n)+pins(n)}</g>`});
+const pl=ps=>ps.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');
+wires.forEach((w,i)=>{const ps=[wp(w[0]),...(w[2]||[]),wp(w[1])],sl=selW==i;h+=`<polyline data-wire="${i}" points="${pl(ps)}" fill="none" stroke="transparent" stroke-width="3" stroke-linejoin="round"/><polyline points="${pl(ps)}" fill="none" stroke="${COL[i%8]}" stroke-width="${sl?1:.75}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" ${sl?'stroke-dasharray="1.8 .8"':''}/>`;if(sl)(w[2]||[]).forEach((q,k)=>{h+=`<circle data-h="${i}:${k}" cx="${q[0]}" cy="${q[1]}" r="1.4" fill="#fff" stroke="${COL[i%8]}" stroke-width=".5" style="cursor:move"/>`})});
+if(route){const l=lastPt(),c=[route.x,route.y],ps=[wp(route.from),...route.pts,...orth(l,c),c];h+=`<polyline points="${pl(ps)}" fill="none" stroke="#888" stroke-width=".6" stroke-dasharray="1 1" pointer-events="none"/>`+route.pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r=".9" fill="#888"/>`).join('')}
+$('#dyn').innerHTML=h;
+const c=(t,v,k)=>`<div class="chip ${k||''}"><b>${t}</b>${v}</div>`;
+$('#st').innerHTML=c('總開關',S.sw?'ON':'OFF')+c('復位按鈕',S.btn?'按下中':'放開')+c('繼電器',S.relay?'吸合（COM→NO）':'釋放（COM→NC）',S.relay?'ok':'')+c('紅光 LED',res.burn?'燒壞了！缺少電阻':res.led?'亮':'熄',res.led?'ok':res.burn?'bad':'')+c('蜂鳴器',res.bz?'響':'靜音',res.bz?'ok':'')+(res.short?c('警告','電池短路！正負極直接相連','bad'):'');
+}
+function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]}
+let route=null;
+const BOX={bat:[-29,-15.5,29,15.5],relay:[-9.5,-7.75,9.5,7.75],sw:[-10.5,-9,10.5,10],btn:[-6,-7,6,7],bz:[-6,-7,6,8],led:[-3.5,-7,3.5,6],res:[-6.4,-2,6.4,2],rod:[-2.5,-1,2.5,29]};
+function clampP(id,x,y){const p=parts[id],a=p.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a),[l,t,r,b]=BOX[id];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+[[l,t],[r,t],[r,b],[l,b],...Object.values(PIN[id])].forEach(([u,v])=>{const X=u*c-v*s,Y=u*s+v*c;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)});
+return[Math.max(-15-x0,Math.min(225-x1,x)),Math.max(-9-y0,Math.min(150-y1,y))]}
+const sn=v=>$('#snap').checked?Math.round(v/2.5)*2.5:v,sp=(x,y)=>[sn(x),sn(y)];
+function orth(q,p){if(!$('#orth').checked)return[];const dx=p[0]-q[0],dy=p[1]-q[1];if(Math.abs(dx)<.3||Math.abs(dy)<.3)return[];return Math.abs(dx)>=Math.abs(dy)?[[p[0],q[1]]]:[[q[0],p[1]]]}
+function lastPt(){return route.pts.length?route.pts[route.pts.length-1]:wp(route.from)}
+const dup=(a,b)=>wires.some(w=>(w[0]==a&&w[1]==b)||(w[1]==a&&w[0]==b));
+function fin(n){const e=orth(lastPt(),wp(n));wires.push([route.from,n,[...route.pts,...e]]);route=null;selW=wires.length-1}
+function sd(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+function addPt(x,y){const q=sp(x,y);route.pts.push(...orth(lastPt(),q),q)}
+svg.addEventListener('pointerdown',e=>{if(e.button==2)return;svg.setPointerCapture(e.pointerId);const[x,y]=pt(e),np=near(x,y),t=e.target;
+if(route){if(np&&np!=route.from){if(!dup(np,route.from))fin(np);else route=null}else if(np){route=null}else addPt(x,y);draw();return}
+if(np){route={from:np,pts:[],x,y,dn:[x,y],mv:false,dg:true};selW=selP=null}
+else if(t.closest('[data-h]')){const[i,k]=t.closest('[data-h]').dataset.h.split(':').map(Number);drag={t:'h',i,k}}
+else if(t.closest('[data-knob]')){S.sw=!S.sw}
+else if(t.closest('[data-cap]')){S.btn=true;drag={t:'c'}}
+else if(t.closest('[data-wire]')){const i=+t.closest('[data-wire]').dataset.wire;if(selW==i){const w=wires[i],ps=[wp(w[0]),...(w[2]||[]),wp(w[1])];let bj=0,bd=1e9;for(let j=0;j<ps.length-1;j++){const d=sd([x,y],ps[j],ps[j+1]);if(d<bd){bd=d;bj=j}}(w[2]=w[2]||[]).splice(bj,0,sp(x,y));drag={t:'h',i,k:bj}}else{selW=i;selP=null}}
+else if(t.closest('[data-part]')){const id=t.closest('[data-part]').dataset.part,p=parts[id];selP=id;selW=null;if(!p.fixed)drag={t:'p',id,dx:x-p.x,dy:y-p.y}}
+else{selP=selW=null}draw()});
+svg.addEventListener('pointermove',e=>{const[x,y]=pt(e);if(route){route.x=x;route.y=y;if(route.dg&&Math.hypot(x-route.dn[0],y-route.dn[1])>1.5)route.mv=true;draw();return}if(!drag)return;
+if(drag.t=='h')wires[drag.i][2][drag.k]=sp(x,y);else if(drag.t=='p'){const p=parts[drag.id],q=clampP(drag.id,x-drag.dx,y-drag.dy);p.x=q[0];p.y=q[1]}draw()});
+svg.addEventListener('pointerup',e=>{const[x,y]=pt(e);if(route&&route.dg){route.dg=false;const n=near(x,y);if(n&&n!=route.from&&!dup(n,route.from))fin(n);else if(route.mv&&!n)addPt(x,y);draw();return}if(drag&&drag.t=='c')S.btn=false;drag=null;draw()});
+svg.addEventListener('contextmenu',e=>{e.preventDefault();route=null;draw()});
+svg.addEventListener('dblclick',e=>{const h=e.target.closest('[data-h]');if(h){const[i,k]=h.dataset.h.split(':').map(Number);wires[i][2].splice(k,1);draw()}});
+const tb=$('#touch');tb.onpointerdown=e=>{S.touch=true;draw()};['pointerup','pointerleave','pointercancel'].forEach(v=>tb.addEventListener(v,()=>{if(S.touch){S.touch=false;draw()}}));
+function rot(){if(selP&&!parts[selP].fixed){parts[selP].r=(parts[selP].r+90)%360;draw()}}
+function dw(){if(selW!=null){wires.splice(selW,1);selW=null;draw()}}
+$('#tidy').onclick=()=>{if(selW==null)return;const w=wires[selW],ps=[wp(w[0]),...(w[2]||[]),wp(w[1])],o=$('#orth'),was=o.checked,out=[];o.checked=true;for(let i=0;i<ps.length-1;i++){out.push(...orth(ps[i],ps[i+1]));if(i<ps.length-2)out.push(ps[i+1])}o.checked=was;w[2]=out;draw()};
+const LT={bg:'#f4f6f9',card:'#fff',ink:'#1d2330',mut:'#667085',line:'#d9dde5',board:'#e6f1e0',zone:'#fff1bf',acc:'#2563eb'};
+function exp(){const so=[selP,selW];selP=selW=null;route=null;draw();const c=svg.cloneNode(true);[selP,selW]=so;draw();
+const W=1452,H=972,nm=$('#nm').value.trim()||'（未填姓名）';c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',W);c.setAttribute('height',H);c.setAttribute('font-family','"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif');c.removeAttribute('style');
+const x=new XMLSerializer().serializeToString(c).replace(/var\(--(\w+)\)/g,(m,k)=>LT[k]||'#000'),im=new Image();
+im.onload=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H+80;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H+80);g.drawImage(im,0,80,W,H);g.fillStyle='#1d2330';g.font='bold 30px "Noto Sans TC","Microsoft JhengHei",sans-serif';g.fillText('電流急急棒 配線圖　'+nm,20,50);g.font='20px sans-serif';g.textAlign='right';g.fillText(new Date().toLocaleString('zh-TW'),W-20,50);cv.toBlob(b=>keep(b,nm),'image/png')};
+im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)}
+async function keep(b,nm){let dl=null;try{dl=window.claude&&await claude.use('downloads')}catch(e){}
+if(dl){try{await dl.save({filename:'配線圖_'+nm.replace(/[\\/:*?"<>|()（）]/g,'')+'.png',data:b});return}catch(e){if(e&&e.code=='declined')return}}
+const r=new FileReader();r.onload=()=>{$('#ovi').src=r.result;$('#ov').hidden=false};r.readAsDataURL(b)}
+$('#exp').onclick=exp;$('#ovc').onclick=()=>{$('#ov').hidden=true};
+$('#rot').onclick=rot;$('#del').onclick=dw;$('#clr').onclick=()=>{route=null;if(wires.length){wires=[];selW=null;S.relay=false;draw()}};
+$('#rst').onclick=()=>{home();selP=null;draw()};$('#snd').onchange=draw;
+addEventListener('keydown',e=>{if(e.key=='r'||e.key=='R')rot();if(e.key=='Delete'||e.key=='Backspace')dw();if(e.key=='Escape'){route=null;draw()}});
+const T={sw:false,btn:false,touch:false,relay:false};
+const FL=[['M50 135V40','c'],['M50 40H180','c'],['M180 40V72H260V100','t'],['M260 100H294a6 6 0 0 1 12 0H410','t'],['M410 100V300','c'],['M410 300H50V143','c'],['M180 40H300V185H350','r'],['M350 185L520 150','r'],['M520 150H600','r'],['M600 150V100H410','r'],['M600 150H640V300','r'],['M640 150H760V300','r'],['M760 300H640','r'],['M640 300H410','r']];
+function sch(){const run=T.sw&&!T.btn;if(!run)T.relay=false;else if(T.touch)T.relay=true;
+const c=run&&(T.touch||T.relay),r=run&&T.relay,t=run&&T.touch,A=(i,a,v)=>$(i).setAttribute(a,v);
+$('#flow').innerHTML=FL.filter(f=>f[1]=='c'?c:f[1]=='t'?t:r).map(f=>`<path class="fl" d="${f[0]}"/>`).join('');
+A('#sSw','x2',T.sw?50:36);A('#sSw','y2',T.sw?64:66);A('#sBt','d',T.btn?'M50 205V224M50 236V255':'M50 205V255');
+A('#sLv','y2',r?150:225);A('#sLv','x2',520);A('#sT','stroke-dasharray',T.touch?'0':'4 5');
+$('#sRb').style.fill=c?'rgba(255,200,0,.3)':'rgba(60,150,230,.12)';$('#sLed').style.fill=r?'#ff4d4d':'none';$('#sBz').style.fill=r?'#ff7aa8':'none';
+$('#why').textContent=!T.sw?'總開關是 OFF：電路是斷的，任何地方都沒有電流。':T.btn?'復位開關被按下：負極這條路斷開，線圈沒有電，繼電器釋放，LED 與蜂鳴器停止。':T.relay?(T.touch?'測試棒碰到迷宮：電流走測試棒→迷宮→線圈，線圈通電，繼電器吸合（COM 接到 NO），LED 與蜂鳴器開始工作。':'測試棒已離開迷宮，但繼電器吸合後電流改走 COM→NO 繼續供電給線圈（自保持），所以 LED 與蜂鳴器持續工作，直到按下復位開關。'):'待機：電流走到測試棒就被擋住（沒碰到迷宮），線圈沒有電，繼電器釋放（COM 接 NC，本專題 NC 不接）。'}
+$('#hSw').onpointerdown=()=>{T.sw=!T.sw;sch()};
+[['#hBt','btn'],['#hRod','touch']].forEach(([i,k])=>{$(i).onpointerdown=e=>{e.preventDefault();T[k]=true;sch()}});
+['pointerup','pointercancel'].forEach(v=>addEventListener(v,()=>{if(T.btn||T.touch){T.btn=T.touch=false;sch()}}));
+sch();draw();
+</script></body></html>
