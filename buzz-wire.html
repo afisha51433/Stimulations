@@ -109,14 +109,18 @@ S.relay=on;const f=nets(1,on),h=nets(0,on),p=f('bat.p'),n=f('bat.n');
 if(!short){res.burn=h('led.a')==h('bat.p')&&h('led.k')==h('bat.n');res.led=!res.burn&&f('led.a')==p&&f('led.k')==n;res.bz=f('bz.p')==p&&f('bz.n')==n}
 res.coil=on}
 let ac,osc;function beep(on){try{if(on&&$('#snd').checked){if(!ac)ac=new AudioContext();if(!osc){osc=ac.createOscillator();const g=ac.createGain();g.gain.value=.04;osc.type='square';osc.frequency.value=2000;osc.connect(g);g.connect(ac.destination);osc.start()}}else if(osc){osc.stop();osc=null}}catch(e){}}
-function draw(){sim();beep(res.bz);
+let sig='',stp=0,ok=false;
+function track(){const g=wires.map(w=>[w[0],w[1]].sort().join('~')).sort().join('|');if(g!=sig){sig=g;stp=0;ok=false}
+const on=S.relay&&res.led&&res.bz,off=!S.relay&&!res.led&&!res.bz;
+if(!ok){if(stp==0&&wires.length&&S.sw&&!S.touch&&!S.btn&&off)stp=1;else if(stp==1&&S.sw&&S.touch&&on)stp=2;else if(stp==2&&!S.touch&&on)stp=3;else if(stp==3&&S.btn&&off){stp=4;ok=true}}}
+function draw(){sim();beep(res.bz);track();
 let h='';Object.keys(parts).forEach(n=>{const p=parts[n];h+=`<g data-part="${n}" transform="translate(${p.x} ${p.y}) rotate(${p.r})" ${selP==n?'style="filter:drop-shadow(0 0 1px #2563eb) drop-shadow(0 0 1px #2563eb)"':''}>${n=='mz1'||n=='mz2'?'<circle r="2.5" fill="var(--card)" stroke="#7a5b00" stroke-width=".4"/><circle r="1" fill="#f2c200"/><text y="-4" font-size="3.2">迷宮端點</text>':body(n)+pins(n)}</g>`});
 const pl=ps=>ps.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');
 wires.forEach((w,i)=>{const ps=[wp(w[0]),...(w[2]||[]),wp(w[1])],sl=selW==i;h+=`<polyline data-wire="${i}" points="${pl(ps)}" fill="none" stroke="transparent" stroke-width="3" stroke-linejoin="round"/><polyline points="${pl(ps)}" fill="none" stroke="${COL[i%8]}" stroke-width="${sl?1:.75}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" ${sl?'stroke-dasharray="1.8 .8"':''}/>`;if(sl)(w[2]||[]).forEach((q,k)=>{h+=`<circle data-h="${i}:${k}" cx="${q[0]}" cy="${q[1]}" r="1.4" fill="#fff" stroke="${COL[i%8]}" stroke-width=".5" style="cursor:move"/>`})});
 if(route){const l=lastPt(),c=[route.x,route.y],ps=[wp(route.from),...route.pts,...orth(l,c),c];h+=`<polyline points="${pl(ps)}" fill="none" stroke="#888" stroke-width=".6" stroke-dasharray="1 1" pointer-events="none"/>`+route.pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r=".9" fill="#888"/>`).join('')}
 $('#dyn').innerHTML=h;
 const c=(t,v,k)=>`<div class="chip ${k||''}"><b>${t}</b>${v}</div>`;
-$('#st').innerHTML=c('總開關',S.sw?'ON':'OFF')+c('復位按鈕',S.btn?'按下中':'放開')+c('繼電器',S.relay?'吸合（COM→NO）':'釋放（COM→NC）',S.relay?'ok':'')+c('紅光 LED',res.burn?'燒壞了！缺少電阻':res.led?'亮':'熄',res.led?'ok':res.burn?'bad':'')+c('蜂鳴器',res.bz?'響':'靜音',res.bz?'ok':'')+(res.short?c('警告','電池短路！正負極直接相連','bad'):'');
+$('#st').innerHTML=c('總開關',S.sw?'ON':'OFF')+c('復位按鈕',S.btn?'按下中':'放開')+c('繼電器',S.relay?'吸合（COM→NO）':'釋放（COM→NC）',S.relay?'ok':'')+c('紅光 LED',res.burn?'燒壞了！缺少電阻':res.led?'亮':'熄',res.led?'ok':res.burn?'bad':'')+c('蜂鳴器',res.bz?'響':'靜音',res.bz?'ok':'')+c('模擬驗證',ok?'✅ 接線成功！匯出的圖會蓋上成功標記':['待機正常（開總開關）','碰迷宮→吸合','離開後仍亮','按復位→熄滅'].map((t,i)=>(stp>i?'✔ ':'○ ')+t).join('<br>')+'<br><small>依序操作即可驗證</small>',ok?'ok':'')+(res.short?c('警告','電池短路！正負極直接相連','bad'):'');
 }
 function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]}
 let route=null;
@@ -153,7 +157,7 @@ const LT={bg:'#f4f6f9',card:'#fff',ink:'#1d2330',mut:'#667085',line:'#d9dde5',bo
 function exp(){const so=[selP,selW];selP=selW=null;route=null;draw();const c=svg.cloneNode(true);[selP,selW]=so;draw();
 const W=1452,H=972,nm=$('#nm').value.trim()||'（未填姓名）';c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',W);c.setAttribute('height',H);c.setAttribute('font-family','"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif');c.removeAttribute('style');
 const x=new XMLSerializer().serializeToString(c).replace(/var\(--(\w+)\)/g,(m,k)=>LT[k]||'#000'),im=new Image();
-im.onload=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H+80;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H+80);g.drawImage(im,0,80,W,H);g.fillStyle='#1d2330';g.font='bold 30px "Noto Sans TC","Microsoft JhengHei",sans-serif';g.fillText('電流急急棒 配線圖　'+nm,20,50);g.font='20px sans-serif';g.textAlign='right';g.fillText(new Date().toLocaleString('zh-TW'),W-20,50);cv.toBlob(b=>keep(b,nm),'image/png')};
+im.onload=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H+80;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H+80);g.drawImage(im,0,80,W,H);g.fillStyle='#1d2330';g.font='bold 30px "Noto Sans TC","Microsoft JhengHei",sans-serif';g.textAlign='left';g.fillText('電流急急棒 配線圖　'+nm,20,42);g.font='18px sans-serif';g.fillStyle='#667085';g.fillText(new Date().toLocaleString('zh-TW'),20,68);g.fillStyle=ok?'#2f9e44':'#b42318';g.beginPath();(g.roundRect||g.rect).call(g,W-350,12,330,56,12);g.fill();g.fillStyle='#fff';g.textAlign='center';g.font='bold 30px "Noto Sans TC","Microsoft JhengHei",sans-serif';g.fillText(ok?'【接線成功】':'【尚未模擬成功】',W-185,52);cv.toBlob(b=>keep(b,nm),'image/png')};
 im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)}
 async function keep(b,nm){let dl=null;try{dl=window.claude&&await claude.use('downloads')}catch(e){}
 if(dl){try{await dl.save({filename:'配線圖_'+nm.replace(/[\\/:*?"<>|()（）]/g,'')+'.png',data:b});return}catch(e){if(e&&e.code=='declined')return}}

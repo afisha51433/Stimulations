@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>繼電器接線實驗室</title>
+<meta name="claude:search" content="給九年級學生的五腳繼電器接線實驗。先觀察已接好的電路，再自己接線完成常開、常閉、單一電池，以及有極性的 LED 加電阻任務，並有分層提示可查看。最後用一條回線做出自保持，放開按鈕後繼電器仍保持吸合。類似電路模擬器。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f7f9;--panel:#fff;--fill2:#eef1f5;--line:#d3dae4;--tx:#1f2937;--mut:#5b6677;--accent:#2f6fed;--hot:#e8590c;--hotbg:#ffe8d6;--ok:#1a7f4b;--bad:#c0392b;--lamp:#facc15;--led:#ef4444;--wire:#64748b;--pos:#d64545;--neg:#2f6fed}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12161d;--panel:#1a212b;--fill2:#232c38;--line:#2f3a49;--tx:#e6ebf2;--mut:#9aa7b8;--accent:#7aa2ff;--hot:#ff9a4d;--hotbg:#4a2c17;--ok:#4ade80;--bad:#ff8a7a;--led:#ff6b6b;--wire:#9fb0c6;--pos:#ff7b7b;--neg:#7aa2ff}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12161d;--panel:#1a212b;--fill2:#232c38;--line:#2f3a49;--tx:#e6ebf2;--mut:#9aa7b8;--accent:#7aa2ff;--hot:#ff9a4d;--hotbg:#4a2c17;--ok:#4ade80;--bad:#ff8a7a;--led:#ff6b6b;--wire:#9fb0c6;--pos:#ff7b7b;--neg:#7aa2ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+h1{font-size:1.4rem;margin:0}.sub{margin:2px 0 0;color:var(--mut);font-size:.95rem}
+button{font:inherit;font-size:.95rem;color:var(--tx);background:var(--panel);border:1.5px solid var(--line);border-radius:8px;padding:6px 14px;min-height:40px;cursor:pointer}
+button:focus-visible,.term:focus-visible,#swg:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{border-color:var(--accent);font-weight:700}
+.acts,#tabs{display:flex;flex-wrap:wrap;gap:8px}
+.goal{margin:12px 0;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:space-between;align-items:center}
+.goal span{flex:1 1 380px}#done{color:var(--ok);white-space:nowrap}
+[hidden]{display:none!important}
+.stage{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+svg{display:block;width:100%;min-width:760px;height:auto}
+.flow{margin:12px 0 8px;padding:8px 14px;background:var(--fill2);border-radius:8px;font-weight:600}
+.hint{margin:0;color:var(--mut);font-size:.95rem}.hint.bad{color:var(--bad);font-weight:700}
+.pn{fill:var(--fill2);stroke:var(--line);stroke-width:2}.bx{fill:var(--panel);stroke:var(--wire);stroke-width:2.5}
+.tx{fill:var(--tx);font-size:18px}text.tx tspan.mut{font-size:12px}.b{font-weight:700}.mut{fill:var(--mut);font-size:15px}
+.ln{fill:none;stroke:var(--wire);stroke-width:4;stroke-linecap:round}.ln.on{stroke:var(--hot)}
+.dash{stroke:var(--line);stroke-width:2;stroke-dasharray:6 6}
+.cb{fill:var(--panel);stroke:var(--wire);stroke-width:3}.cb.on{fill:var(--hotbg);stroke:var(--hot)}
+.bg{fill:var(--fill2);stroke:var(--wire);stroke-width:3}.bg.lit{fill:var(--lamp);stroke:var(--hot)}
+.lc{fill:var(--fill2);stroke:var(--wire);stroke-width:3}.lc.on{fill:var(--led);stroke:var(--led)}.lc.burn{fill:#3b3b3b;stroke:var(--bad)}
+.dot{fill:var(--tx)}.arm{stroke:var(--accent);stroke-width:5;stroke-linecap:round}
+.pos{fill:var(--pos);font-size:20px;font-weight:700}.neg{fill:var(--neg);font-size:20px;font-weight:700}
+.term{cursor:pointer}.tc{fill:var(--panel);stroke-width:3}.term.sel .tc{fill:var(--accent)}
+.wb{fill:none;stroke:var(--wire);stroke-width:5;stroke-linecap:round}.wb.on{stroke:var(--hot)}.wb.bad{stroke:var(--bad)}
+.fl{fill:none;stroke:var(--lamp);stroke-width:3;stroke-linecap:round;stroke-dasharray:6 18;animation:f 1s linear infinite}
+@keyframes f{to{stroke-dashoffset:-24}}
+:root{--ctl:#7c3aed;--load:#0f766e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ctl:#b794ff;--load:#5eead4}}
+:root[data-theme="dark"]{--ctl:#b794ff;--load:#5eead4}
+.wb.ctl{stroke:var(--ctl)}.wb.ld{stroke:var(--load)}.wb.ctl,.wb.ld{opacity:.55}.wb.on{opacity:1}.wb.bad{stroke:var(--bad);opacity:1}
+.chip{display:inline-block;padding:1px 12px;border-radius:999px;background:var(--fill2);color:var(--mut)}
+.chip.on{color:var(--tx);box-shadow:inset 0 0 0 1.5px var(--hot);background:var(--hotbg);font-weight:700}
+.chip.bad{box-shadow:inset 0 0 0 1.5px var(--bad);color:var(--bad);font-weight:700}
+.ar{color:var(--mut);margin:0 6px}
+#done{font-weight:700}
+.k1,.k2{font-weight:700}.k1{color:var(--accent)}.k2{color:#c2410c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .k2{color:var(--hot)}}
+:root[data-theme="dark"] .k2{color:var(--hot)}
+#ob svg{min-width:560px}
+.pl{stroke:var(--tx);stroke-width:3;stroke-linecap:round}
+.ow{fill:none;stroke:var(--wire);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.ow.c1{stroke:var(--ctl)}.ow.c2{stroke:var(--load)}
+.ow.on{opacity:1;stroke-dasharray:8 8;animation:f2 .6s linear infinite}
+@keyframes f2{to{stroke-dashoffset:-16}}
+#obtn{background:var(--accent);border-color:var(--accent);color:#fff;font-size:1.15rem;font-weight:700;padding:12px 30px;min-height:52px}
+#obtn[aria-pressed="true"]{background:var(--hot);border-color:var(--hot)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #obtn{color:#0b1220}}
+:root[data-theme="dark"] #obtn{color:#0b1220}
+#osw{transform-box:view-box;transform-origin:120px 120px;transform:rotate(-28deg);transition:transform .25s}
+#osw.closed{transform:none}#osw line{stroke:var(--tx);stroke-width:5;stroke-linecap:round}
+#oarm{transform-box:view-box;transform-origin:270px 185px;transform:rotate(-12deg);transition:transform .3s}
+#oarm.pulled{transform:none}#oarm line{stroke:var(--wire);stroke-width:8;stroke-linecap:round}
+#ocore{fill:var(--wire);transition:fill .2s}#ocore.wood{fill:#c9a36b}
+.cl ellipse{fill:none;stroke:var(--ctl);stroke-width:3}
+#ofld{opacity:0;transition:opacity .3s}#ofld.on{opacity:1}#ofld.weak{opacity:.25}
+#ofld ellipse{fill:none;stroke:var(--ctl);stroke-width:1.5;stroke-dasharray:4 5}
+#oglow{fill:var(--lamp);opacity:0;transition:opacity .25s}#oglow.on{opacity:.5}
+.mk{fill:var(--mut);font-size:22px;opacity:.6}.mk.on{fill:var(--ok);opacity:1;font-weight:700}
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.steps li{display:flex;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;color:var(--mut)}
+.steps li b{font-size:1.1rem}.steps li.act{color:var(--tx);border-color:var(--ok)}.steps li.act b{color:var(--ok)}
+@media (prefers-reduced-motion:reduce){.ow.on{animation:none}}
+.hid{display:none}.pwl{fill:none;stroke:var(--wire);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.pwl.on{stroke:var(--hot)}.bx.hot{fill:var(--hotbg);stroke:var(--hot)}
+@media (prefers-reduced-motion:reduce){.fl{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<div><h1>繼電器接線實驗室</h1><p class="sub">點兩個端子連成一條線，再撥動左邊的電源開關。</p></div>
+<div class="acts"><button id="lng">Language: English only</button><button id="snd" aria-pressed="true">音效：開</button><button id="clr">全部拆線</button></div>
+</header>
+<nav id="tabs" aria-label="任務">
+<button data-m="o">先觀察 Observe</button><button data-m="1">任務一 Task 1：常開 NO</button><button data-m="2">任務二 Task 2：常閉 NC</button><button data-m="3">任務三 Task 3：共線</button><button data-m="5">任務四 Task 4：自保持</button><button data-m="0">自由實驗</button>
+</nav>
+<div class="goal"><span id="goal"></span>
+<div class="acts"><b id="done" hidden>✔ 完成</b><button id="dev" hidden></button><button id="hbtn" hidden>提示</button></div></div>
+<div class="stage">
+<div id="pred" style="padding:10px 14px;border-bottom:1px solid var(--line)" hidden></div><svg viewBox="0 0 1000 500" role="img" aria-label="五腳繼電器接線圖">
+<rect class="pn" style="stroke:var(--ctl)" x="18" y="18" width="250" height="464" rx="14"/><text class="tx b" style="fill:var(--ctl)" x="143" y="52" text-anchor="middle">控制電路 Control circuit</text>
+<rect class="pn" style="stroke:var(--load)" x="732" y="18" width="250" height="464" rx="14"/><text class="tx b" style="fill:var(--load)" x="857" y="52" text-anchor="middle">負載電路 Load circuit</text>
+
+<rect class="bx" x="60" y="130" width="140" height="250" rx="14"/>
+<text class="tx b" x="130" y="168" text-anchor="middle">5V 電池</text><text class="mut" x="130" y="192" text-anchor="middle">控制端</text>
+<path class="ln" d="M200 195H224M200 335H224"/><text class="pos" x="212" y="186" text-anchor="middle">+</text><text class="neg" x="212" y="326" text-anchor="middle">−</text>
+<g id="swg" tabindex="0" role="switch" aria-checked="false" aria-label="電源開關" style="cursor:pointer" transform="translate(130,285)">
+<text class="mut" x="0" y="-26" text-anchor="middle">電源開關</text>
+<rect id="swt" x="-34" y="-14" width="68" height="28" rx="14" fill="var(--wire)"/><circle id="swk" cx="-20" cy="0" r="11" fill="#fff"/>
+<text id="swl" class="tx b" x="0" y="42" text-anchor="middle">關</text></g>
+
+<g id="gb"><rect class="bx" x="820" y="110" width="124" height="130" rx="14"/>
+<path class="ln" d="M820 145H790M820 195H790"/>
+<circle id="bulb" class="bg" cx="882" cy="152" r="26"/><path d="M872 168L877 150L882 160L887 150L892 168" fill="none" stroke="var(--wire)" stroke-width="2.5"/>
+<text class="tx b" x="882" y="228" text-anchor="middle">燈泡</text></g>
+
+<g id="gl" class="hid"><rect class="bx" x="820" y="80" width="124" height="100" rx="14"/>
+<path class="ln" d="M820 105H790M820 155H790"/>
+<text class="pos" x="805" y="96" text-anchor="middle">+</text><text class="neg" x="805" y="146" text-anchor="middle">−</text>
+<circle id="led" class="lc" cx="882" cy="117" r="26"/><path d="M872 106H892L882 126ZM872 129H892" fill="none" stroke="var(--tx)" stroke-width="2.5" stroke-linejoin="round"/>
+<text id="bxx" class="hid" x="882" y="127" text-anchor="middle" font-size="28" fill="var(--bad)">✕</text>
+<text class="tx b" x="882" y="170" text-anchor="middle">LED</text>
+<rect class="bx" x="820" y="190" width="124" height="84" rx="14"/>
+<path class="ln" d="M820 210H790M820 246H790"/>
+<path d="M834 228H846L851 216L861 240L871 216L881 240L891 216L901 240L906 228H930" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linejoin="round"/>
+<text class="tx b" x="882" y="264" text-anchor="middle">電阻 1 kΩ</text></g>
+
+<rect class="bx" x="820" y="300" width="124" height="130" rx="14"/>
+<path class="ln" d="M820 335H790M820 395H790"/><text class="pos" x="805" y="326" text-anchor="middle">+</text><text class="neg" x="805" y="386" text-anchor="middle">−</text>
+<text class="tx b" x="882" y="368" text-anchor="middle">12V 電池</text><text class="mut" x="882" y="392" text-anchor="middle">負載端</text>
+<g id="ovl" class="hid"><rect x="812" y="292" width="140" height="146" rx="14" fill="var(--panel)" fill-opacity=".92" stroke="var(--line)" stroke-dasharray="6 5" stroke-width="2"/><text id="ovt" class="mut" x="882" y="362" text-anchor="middle">任務三</text><text class="mut" x="882" y="384" text-anchor="middle">不使用此電池</text></g>
+
+<rect class="bx" x="330" y="86" width="332" height="326" rx="16"/>
+<text class="tx b" x="496" y="118" text-anchor="middle">五腳繼電器</text>
+<line class="dash" x1="478" y1="140" x2="478" y2="390"/>
+<path id="ct" class="ln" d="M330 195H415V223"/><path id="cb2" class="ln" d="M330 335H415V307"/>
+<rect id="coil" class="cb" x="395" y="223" width="40" height="84" rx="5"/><text class="tx" x="415" y="271" text-anchor="middle" font-size="15">線圈</text>
+<path class="ln" d="M662 185H575V215M662 265H518M662 345H575V315"/>
+<circle class="dot" cx="575" cy="215" r="5"/><circle class="dot" cx="518" cy="265" r="5"/><circle class="dot" cx="575" cy="315" r="5"/>
+<line id="arm" class="arm" x1="518" y1="265" x2="575" y2="215"/>
+<path id="ld" class="fl hid" d="M662 265H518L575 215V185H662"/>
+<text class="tx" x="618" y="170" text-anchor="middle"><tspan class="b">NC</tspan> <tspan class="mut">常閉</tspan></text>
+<text class="tx" x="618" y="250" text-anchor="middle"><tspan class="b">COM</tspan> <tspan class="mut">共同端</tspan></text>
+<text class="tx" x="618" y="370" text-anchor="middle"><tspan class="b">NO</tspan> <tspan class="mut">常開</tspan></text>
+<text class="tx b" x="316" y="176" text-anchor="end">Coil +</text><text class="tx b" x="316" y="320" text-anchor="end">Coil −</text>
+
+<g id="pw" class="hid"><path id="pw1" class="pwl" d="M224 195H244V100"/><path id="pw2" class="pwl" d="M244 100V70H700V265H670"/><path id="pw3" class="pwl" d="M244 100H322V185"/><path id="pw4" class="pwl" d="M224 335H322"/><path id="pw5" class="pwl" d="M780 246H756V105H780"/><path id="pw6" class="pwl" d="M780 155H744V450H236V335"/><circle class="dot" cx="244" cy="100" r="4.5"/><circle class="dot" cx="236" cy="335" r="4.5"/><rect id="rbx" class="bx" x="226" y="150" width="36" height="22" rx="5"/><text class="tx" style="font-size:13px" x="244" y="166" text-anchor="middle">復位</text><rect id="tbx" class="bx" x="274" y="89" width="44" height="22" rx="5"/><text class="tx" style="font-size:13px" x="296" y="105" text-anchor="middle">碰一下</text></g><g id="wl"></g><g id="tl"></g>
+</svg>
+</div>
+<p id="flow" class="flow" aria-live="polite"></p>
+<p id="hint" class="hint" aria-live="polite" hidden></p>
+<div id="b5" hidden><p class="hint">✔ 已預先接好：電池 ＋ ➜ 復位鈕 ➜ COM；碰一下鈕 ➜ Coil +；Coil − ➜ 電池 −；電阻 ➜ LED ➜ 電池 −。你只要接：NO ➜ 電阻上端，以及 NO ➜ Coil +。</p><div class="acts" style="margin:8px 0"><button id="tch" style="min-height:52px;font-size:1.05rem;padding:10px 24px;touch-action:none;user-select:none">按住：碰一下 Touch</button><button id="rst5" style="min-height:52px;font-size:1.05rem;padding:10px 24px;touch-action:none;user-select:none">按住：復位 Reset</button></div></div>
+<section id="ob" hidden>
+<div class="stage"><svg viewBox="0 0 680 370" role="img" aria-label="繼電器原理示意圖">
+<text class="tx b" x="20" y="34" style="fill:var(--ctl)">控制電路 Control circuit</text>
+<text class="tx b" x="390" y="34" style="fill:var(--load)">負載電路 Load circuit</text>
+<path id="ow1" class="ow c1" d="M308,315 H60 V256 M60,244 V120 H120 M190,120 H240 V205 H308"/>
+<path id="ow2" class="hid" d="M270,185 V135 H600 V216 M600,264 V320 H508 M496,320 H410 V204"/>
+<line class="pl" x1="46" y1="244" x2="74" y2="244"/><line class="pl" x1="52" y1="256" x2="68" y2="256" style="stroke-width:5"/><text class="mut" x="82" y="254">5V 電池</text>
+
+<circle class="dot" cx="120" cy="120" r="5"/><circle class="dot" cx="190" cy="120" r="5"/><g id="osw"><line x1="120" y1="120" x2="190" y2="120"/></g>
+<text class="mut" x="155" y="150" text-anchor="middle">開關</text>
+<g id="ofld"><ellipse cx="330" cy="258" rx="52" ry="100"/><ellipse cx="330" cy="258" rx="76" ry="122"/></g>
+<rect id="ocore" x="320" y="190" width="20" height="140" rx="3"/>
+<g class="cl"><ellipse cx="330" cy="205" rx="22" ry="7"/><ellipse cx="330" cy="227" rx="22" ry="7"/><ellipse cx="330" cy="249" rx="22" ry="7"/><ellipse cx="330" cy="271" rx="22" ry="7"/><ellipse cx="330" cy="293" rx="22" ry="7"/><ellipse cx="330" cy="315" rx="22" ry="7"/></g>
+<text id="ocl" class="mut" x="330" y="352" text-anchor="middle">電磁鐵（線圈＋鐵芯）</text>
+<circle class="dot" cx="410" cy="199" r="5"/><text class="mut" x="438" y="222">NO 常開</text><circle class="dot" cx="412" cy="156" r="5"/><text class="mut" x="438" y="150">NC 常閉</text>
+<g id="oarm"><line x1="270" y1="185" x2="420" y2="185"/><rect x="404" y="188" width="12" height="5" fill="var(--load)"/></g>
+<circle class="dot" cx="270" cy="185" r="6"/><text class="mut" x="262" y="146">鐵片 COM</text>
+
+
+<text id="m1" class="mk" x="205" y="104">①</text><text id="m2" class="mk" x="262" y="262">②</text><text id="m3" class="mk" x="406" y="126">③</text><text id="m4" class="mk" x="385" y="226">④</text>
+</svg></div>
+<div class="acts" style="margin-top:12px;align-items:center"><button id="obtn" aria-pressed="false">按下控制開關</button></div>
+<p id="omsg" class="flow"></p><p id="onote" class="hint" hidden></p>
+<ol class="steps" id="ost"><li><b>①</b><span>控制開關閉合，小電流流過線圈。</span></li><li><b>②</b><span>線圈與鐵芯變成電磁鐵（電流的磁效應）。</span></li><li><b>③</b><span>電磁鐵吸下鐵片，離開 NC。</span></li><li><b>④</b><span>鐵片碰到 NO：COM 從接 NC 變成接 NO。</span></li></ol>
+</section>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+var T={ctrl_pos:{x:234,y:195,l:'控制電池 +',c:'var(--pos)'},ctrl_neg:{x:234,y:335,l:'控制電池 −',c:'var(--neg)'},
+relay_coil_pos:{x:322,y:195,l:'Coil +',c:'var(--wire)'},relay_coil_neg:{x:322,y:335,l:'Coil −',c:'var(--wire)'},
+relay_nc:{x:670,y:185,l:'NC',c:'var(--wire)'},relay_com:{x:670,y:265,l:'COM',c:'var(--wire)'},relay_no:{x:670,y:345,l:'NO',c:'var(--wire)'},
+bulb_a:{x:780,y:145,l:'燈泡 A',c:'var(--wire)'},bulb_b:{x:780,y:195,l:'燈泡 B',c:'var(--wire)'},
+led_a:{x:780,y:105,l:'LED +',c:'var(--pos)'},led_k:{x:780,y:155,l:'LED −',c:'var(--neg)'},
+r_1:{x:780,y:210,l:'電阻 上端',c:'var(--wire)'},r_2:{x:780,y:246,l:'電阻 下端',c:'var(--wire)'},
+load_pos:{x:780,y:335,l:'負載電池 +',c:'var(--pos)'},load_neg:{x:780,y:395,l:'負載電池 −',c:'var(--neg)'}};
+var S={sw:false,sel:null,wires:[],m:'o',dev:'bulb',snd:true,coil:false,lit:false,led:'off',done:{},seen:{},ht:'',hi:0,arm:0};
+var C=[];
+var HN={1:['先接控制電路：控制電池的 + − 分別接到線圈的 Coil + −。','負載電路要形成一個迴圈：負載電池 + → COM，NO → 燈泡 → 負載電池 −。'],
+2:['控制電路和任務一一樣。','負載電路改用 NC：負載電池 + → COM，NC → 燈泡 → 負載電池 −。'],
+3:['只用左邊這顆電池，電池 + 要同時接到線圈和 COM。','線圈：電池 + → Coil +、電池 − → Coil −；燈泡：COM → NO → 燈泡 → 電池 −。'],
+4:['LED 有正負極：電流要從 + 進、− 出，接反就不會亮。','LED 一定要串聯電阻限流，否則電流太大會燒壞：NO → 電阻 → LED +，LED − → 負載電池 −。'],
+5:['先只接一條線：NO → 電阻上端（電阻 → LED 已經接好）。按住「碰一下」，LED 亮；放開呢？','再加一條線：NO → Coil +。想一想：線圈通電後，COM 接到 NO，電流能不能經過這條線回到線圈？','按住「復位」鈕會切斷電池 + 的來源，線圈斷電，鐵片回到 NC。']};
+var G={o:'撥動控制開關，依序觀察 ①到④ 發生了什麼事。看【鐵片從 NC 被吸到 NO】。',
+1:'任務一（常開 NO）：用〔COM 與 NO〕接上負載電池和燈泡。再用電源開關驗證你們的預測。',
+2:'任務二（常閉 NC）：控制電路已沿用，請重接負載端，改用〔COM 與 NC〕。再用電源開關驗證你們的預測。',
+3:'任務三（單一電池）：【只用左邊這顆電池】，同時供電給線圈和燈泡（燈泡經 COM 與 NO）。〔打開開關燈亮，關掉開關燈滅〕。',
+4:'任務四（LED）：LED 有【正負極】，而且要【串聯電阻】。用 COM 與 NO，〔讓開關打開時 LED 亮、關閉時熄滅〕。',
+5:'任務四（自保持）：先只接〔NO → 電阻〕，預測「按一下碰一下鈕再放開」LED 會怎樣，再試試看。接著加上〔NO → Coil +〕這一條線，【放開按鈕後 LED 還會亮嗎？】按住復位鈕可以讓它停止。',
+0:'自由實驗：任意接線，觀察【繼電器內部的變化】。'};
+var GE={o:'Press the control switch and watch steps ①–④. Watch the armature move from NC to NO.',1:'Task 1 (NO): use 〔COM and NO〕 to connect the load battery and the lamp. Then use the power switch to test your prediction.',2:'Task 2 (NC): the control circuit is already wired. Rewire the load side using 〔COM and NC〕, then test your prediction.',3:'Task 3 (shared battery): use 【only the left battery】 to power both the coil and the lamp (through COM and NO). 〔Switch on = lamp on, switch off = lamp off.〕',5:'Task 4 (self-latching): first wire only 〔NO → resistor〕 and predict what the LED does after you tap Touch and let go; then test it. Next add 〔NO → Coil +〕 and 【see whether the LED stays on after you let go.】 Hold Reset to stop it.',0:'Free play: wire anything and watch what changes inside the relay.'};
+var L=1,E={'開':'ON','關':'OFF'},Z=[['繼電器接線實驗室','Relay Wiring Lab'],['點兩個端子連成一條線，再撥動左邊的電源開關。','Tap two terminals to join them with a wire, then flip the power switch on the left.'],['音效：開','Sound: on'],['音效：關','Sound: off'],['全部拆線','Remove all wires'],['先觀察 Observe','Observe'],['任務一 Task 1：常開 NO','Task 1: NO'],['任務二 Task 2：常閉 NC','Task 2: NC'],['自由實驗','Free play'],['✔ 完成','✔ Done'],['提示','Hint'],['控制電路 Control circuit','Control circuit'],['負載電路 Load circuit','Load circuit'],['5V 電池','5V battery'],['12V 電池','12V battery'],['控制端','Control side'],['負載端','Load side'],['電源開關','Power switch'],['燈泡亮','Lamp on'],['燈泡不亮','Lamp off'],['燈泡','Lamp'],['LED亮','LED on'],['LED不亮','LED off'],['LED燒壞了','LED burned out'],['開關打開','Switch on'],['開關關閉','Switch off'],['開關','Switch'],['線圈沒通電','Coil off'],['線圈通電','Coil on'],['線圈','Coil'],['COM 接到 ','COM connected to '],['COM 接 ','COM connected to '],['常閉','normally closed'],['常開','normally open'],['共同端','common'],['鐵片被吸下','Armature pulled'],['鐵片沒動','Armature at rest'],['鐵片 COM','Armature (COM)'],['電磁鐵（線圈＋鐵芯）','Electromagnet (coil + core)'],['按下控制開關','Press the control switch'],['放開控制開關','Release the control switch'],['控制開關閉合，小電流流過線圈。','The control switch closes; a small current flows through the coil.'],['線圈與鐵芯變成電磁鐵（電流的磁效應）。','The coil and core become an electromagnet (magnetic effect of current).'],['電磁鐵吸下鐵片，離開 NC。','The electromagnet pulls the armature away from NC.'],['鐵片碰到 NO：COM 從接 NC 變成接 NO。','The armature touches NO: COM switches from NC to NO.'],['先接控制電路：控制電池的 + − 分別接到線圈的 Coil + −。','Wire the control circuit first: control battery + and − to Coil + and −.'],['負載電路要形成一個迴圈：負載電池 + → COM，NO → 燈泡 → 負載電池 −。','Make a loop for the load: load battery + → COM, NO → lamp → load battery −.'],['控制電路和任務一一樣。','The control circuit is the same as Task 1.'],['負載電路改用 NC：負載電池 + → COM，NC → 燈泡 → 負載電池 −。','Rewire the load with NC: load battery + → COM, NC → lamp → load battery −.'],['⚠ 偵測到短路：電池的正負極沒有經過負載就直接相連了。請點擊紅色的線拆除。','⚠ Short circuit: the battery + and − are joined without a load. Tap the red wire to remove it.'],['⚠ LED 沒有串聯電阻，電流太大，LED 燒壞了！','⚠ The LED has no series resistor, so too much current burned it out!'],['請先預測 Make your prediction first','Make your prediction first'],['兩個都要選 Choose both','Choose both'],['負載元件：','Load: '],['LED＋電阻','LED + resistor'],['五腳繼電器','5-pin relay'],['復位','Reset'],['碰一下','Touch'],['任務三 Task 3：共線','Task 3: Shared battery'],['任務四 Task 4：自保持','Task 4: Self-latching'],['按住：碰一下 Touch','Hold: Touch'],['按住：復位 Reset','Hold: Reset'],['碰一下鈕：','Touch button: '],['復位鈕：','Reset button: '],['按住','held'],['放開','released'],['⚠ 這個任務的線都要接到 NO。請點擊紅色的線拆除。','⚠ Every wire in this task must connect to NO. Tap a red wire to remove it.'],['✔ 已預先接好：電池 ＋ ➜ 復位鈕 ➜ COM；碰一下鈕 ➜ Coil +；Coil − ➜ 電池 −；電阻 ➜ LED ➜ 電池 −。你只要接：NO ➜ 電阻上端，以及 NO ➜ Coil +。','✔ Pre-wired: battery + ➜ Reset button ➜ COM; Touch button ➜ Coil +; Coil − ➜ battery −; resistor ➜ LED ➜ battery −. You only wire: NO ➜ resistor (top), and NO ➜ Coil +.'],['先只接一條線：NO → 電阻上端（電阻 → LED 已經接好）。按住「碰一下」，LED 亮；放開呢？','Wire just one line first: NO → resistor (top). The resistor → LED is already wired. Hold Touch: the LED is on. What happens when you let go?'],['再加一條線：NO → Coil +。想一想：線圈通電後，COM 接到 NO，電流能不能經過這條線回到線圈？','Now add NO → Coil +. Think: once the coil is on, COM connects to NO. Can current flow through this line back to the coil?'],['按住「復位」鈕會切斷電池 + 的來源，線圈斷電，鐵片回到 NC。','Holding Reset cuts the power from battery +. The coil turns off and the armature returns to NC.']].sort(function(a,b){return b[0].length-a[0].length});
+function tr(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,a=[];while(n=w.nextNode())a.push(n);a.forEach(function(n){if(/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))return;if(n._z===undefined)n._z=n.nodeValue;var s=n._z,t=s.trim();if(L){if(E[t]!==undefined)s=s.replace(t,E[t]);else Z.forEach(function(p){s=s.split(p[0]).join(p[1])})}if(n.nodeValue!==s)n.nodeValue=s})}
+function gl(){$('goal').innerHTML=(L?GE:G)[S.m].replace(/【(.+?)】/g,'<b class="k2">$1</b>').replace(/〔(.+?)〕/g,'<b class="k1">$1</b>')}
+function pr(){var m=S.m,d=$('pred');if(m!='1'&&m!='2'){d.hidden=true;return}d.hidden=false;var p=P[m];
+if(!p){if(d.dataset.k!=m+L){d.dataset.k=m+L;d.innerHTML='<b>'+(L?'Predict first:':'先預測 Predict first：')+'</b> Before the coil is turned on, the lamp is '+sel('pa')+'. After the coil is turned on, the lamp is '+sel('pb')+'. <button onclick="lock()">'+(L?'Lock in':'確定 Lock in')+'</button>'}return}
+d.dataset.k='';var ex=m=='1'?['off','on']:['on','off'],ok=p[0]==ex[0]&&p[1]==ex[1];
+d.innerHTML=(L?'':'我們的預測：')+'<b>Our prediction: Before the coil is turned on, the lamp is '+p[0]+'. After the coil is turned on, the lamp is '+p[1]+'.</b>'+(S.done[m]?(ok?' ✔ Correct':' ✘ Different — which contact is the armature touching?'):'')}
+var ac;
+function click(on){if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(on?560:370,t);o.frequency.exponentialRampToValueAtTime(95,t+.045);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.045);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+.05)}catch(e){}}
+function hint(t,bad){$('hint').textContent=t;$('hint').hidden=!t;$('hint').className='hint'+(bad?' bad':'');tr()}
+function has(p){return S.wires.some(function(w){return w.a==p||w.b==p})}
+function vis(k){if(S.m=='5')return k=='relay_no'||k=='relay_coil_pos'||k=='r_1';if(S.m=='3'&&k.indexOf('load_')==0)return false;if(k.indexOf('bulb')==0)return S.dev=='bulb';if(k.indexOf('led')==0||k.indexOf('r_')==0)return S.dev=='led';return true}
+function prune(){S.wires=S.wires.filter(function(w){return vis(w.a)&&vis(w.b)})}
+function mk(l){return l.map(function(p,i){return{id:'p'+i,a:p[0],b:p[1]}})}
+function build(pin){var adj={};Object.keys(T).forEach(function(k){adj[k]=[]});
+S.wires.forEach(function(w){adj[w.a].push({to:w.b,w:w.id});adj[w.b].push({to:w.a,w:w.id})});
+if(pin){adj.relay_com.push({to:pin,sw:1});adj[pin].push({to:'relay_com',sw:1})}return adj}
+function link(adj,a,b,f){var e1={to:b},e2={to:a};e1[f]=e2[f]=1;adj[a].push(e1);adj[b].push(e2)}
+function find(adj,a,b){var out=[],seen={};seen[a]=1;(function go(n,p){if(n==b){out.push(p.slice());return}
+adj[n].forEach(function(e){if(!seen[e.to]){seen[e.to]=1;p.push(e);go(e.to,p);p.pop();seen[e.to]=0}})})(a,[]);return out}
+function mark(set,p){p.forEach(function(e){if(e.w)set[e.w]=1})}
+function ev5(){var a=0,b=0,on={},bad={},old=S.coil;S.wires.forEach(function(w){var s=[w.a,w.b];if(s.indexOf('relay_no')<0)bad[w.id]=1;else if(s.indexOf('relay_coil_pos')>=0)a=w.id;else if(s.indexOf('r_1')>=0)b=w.id});
+var k=!!(!S.rst&&(S.tch||(old&&a))),led=k&&!!b;S.coil=k;if(k!=old)click(k);S.led=led?'on':'off';S.lit=led;if(k&&a)on[a]=1;if(led)on[b]=1;
+draw(on,bad);if(Object.keys(bad).length)hint('⚠ 這個任務的線都要接到 NO。請點擊紅色的線拆除。',true);
+$('coil').setAttribute('class','cb'+(k?' on':''));$('ct').setAttribute('class','ln'+(k?' on':''));$('cb2').setAttribute('class','ln'+(k?' on':''));$('arm').setAttribute('y2',k?315:215);
+$('led').setAttribute('class','lc'+(led?' on':''));$('bxx').setAttribute('class','hid');$('ld').setAttribute('d','M662 265H518L575 315V345H662');$('ld').setAttribute('class','fl'+(led?'':' hid'));
+$('flow').innerHTML=chips([['碰一下鈕：'+(S.tch?'按住':'放開'),S.tch?1:0],['復位鈕：'+(S.rst?'按住':'放開'),S.rst?1:0],['線圈'+(k?'通電':'沒通電'),k?1:0],['LED'+(led?'亮':'不亮'),led?1:0]]);
+var oc=function(i,v){$(i).setAttribute('class','pwl'+(v?' on':''))};oc('pw1',k);oc('pw2',k&&(a||b));oc('pw3',S.tch&&!S.rst);oc('pw4',k);oc('pw5',led);oc('pw6',led);$('tbx').setAttribute('class','bx'+(S.tch?' hot':''));$('rbx').setAttribute('class','bx'+(S.rst?' hot':''));var q=S.seen;if(!S.tch&&k&&a)q.latch=1;if(q.latch&&!k)q.off=1;if(q.latch&&q.off)S.done['5']=1;$('done').hidden=!S.done['5'];pr();save();tr()}
+function ev(){if(S.m=='5'){ev5();return}var on={},bad={},old=S.coil,coil=false;
+var a=build(null);link(a,'relay_coil_pos','relay_coil_neg','coil');
+find(a,'ctrl_pos','ctrl_neg').forEach(function(p){
+if(p.some(function(e){return e.coil})){if(S.sw){coil=true;mark(on,p)}}else mark(bad,p)});
+S.coil=coil;if(coil!=old)click(coil);
+var pin=coil?'relay_no':'relay_nc',b=build(pin);link(b,'bulb_a','bulb_b','bulb');link(b,'r_1','r_2','res');b.led_a.push({to:'led_k',led:1});
+var c=find(b,'load_pos','load_neg');if(S.sw)c=c.concat(find(b,'ctrl_pos','ctrl_neg'));
+var lit=false,led='off',rc=false;
+c.forEach(function(p){var h=function(f){return p.some(function(e){return e[f]})},ok=false;
+if(h('bulb')){lit=true;ok=true;mark(on,p)}
+else if(h('led')){if(h('res')){led='on';ok=true;mark(on,p)}else{led='burn';mark(bad,p)}}
+else if(h('res')){ok=true;mark(on,p)}else mark(bad,p);
+if(ok&&h('sw'))rc=true});
+S.led=led;S.lit=lit||led=='on';draw(on,bad);visual(rc,pin);progress();pr();save();tr()}
+function sel(i){return '<select id="'+i+'"><option value="">?</option><option>on</option><option>off</option></select>'}
+function lock(){var a=$('pa').value,b=$('pb').value;if(!a||!b){hint('兩個都要選 Choose both',true);return}P[S.m]=[a,b];ev()}
+function save(){try{var t={};for(var k in ST)t[k]=ST[k];t[S.m]={w:S.wires,sw:S.sw,seen:S.seen,ht:'',hi:0,dev:S.dev};localStorage.setItem('rl1',JSON.stringify({m:S.m,st:t,p:P}))}catch(e){}}
+function visual(rc,pin){var k=S.coil;
+$('coil').setAttribute('class','cb'+(k?' on':''));$('ct').setAttribute('class','ln'+(k?' on':''));$('cb2').setAttribute('class','ln'+(k?' on':''));
+$('arm').setAttribute('y2',k?315:215);$('bulb').setAttribute('class','bg'+(S.lit&&S.dev=='bulb'?' lit':''));
+$('led').setAttribute('class','lc'+(S.led=='on'?' on':S.led=='burn'?' burn':''));$('bxx').setAttribute('class',S.led=='burn'?'':'hid');
+$('ld').setAttribute('d',pin=='relay_no'?'M662 265H518L575 315V345H662':'M662 265H518L575 215V185H662');
+$('ld').setAttribute('class','fl'+(rc?'':' hid'));
+var dn=S.dev=='led'?'LED':'燈泡',st=S.dev=='led'?(S.led=='burn'?'燒壞了':S.led=='on'?'亮':'不亮'):(S.lit?'亮':'不亮');
+var dv=S.dev=='led'?(S.led=='burn'?2:S.led=='on'?1:0):(S.lit?1:0);
+$('flow').innerHTML=chips([['開關'+(S.sw?'打開':'關閉'),S.sw?1:0],['線圈'+(k?'通電':'沒通電'),k?1:0],['COM 接到 '+(k?'NO':'NC'),k?1:0],[dn+st,dv]])}
+function path(a,b){var dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),ox=0,oy=0;
+if(Math.abs(dx)<25)ox=(a.x>700?-1:1)*Math.min(62,Math.max(36,d*.24));else oy=Math.min(44,Math.max(16,d*.14));
+return{d:'M'+a.x+' '+a.y+'C'+(a.x+dx*.25+ox)+' '+(a.y+oy)+','+(b.x-dx*.25+ox)+' '+(b.y+oy)+','+b.x+' '+b.y,mx:(a.x+b.x)/2+ox*.75,my:(a.y+b.y)/2+oy*.75}}
+function draw(on,bad){$('wl').innerHTML=S.wires.map(function(w){var p=path(T[w.a],T[w.b]),cl=(CK(w)?'ctl ':'ld ')+(bad[w.id]?'bad':on[w.id]?'on':'');
+return '<g style="cursor:pointer" onclick="del(\''+w.id+'\')"><path d="'+p.d+'" fill="none" stroke="transparent" stroke-width="22"/><path class="wb '+cl+'" d="'+p.d+'"/>'+
+(on[w.id]?'<path class="fl" d="'+p.d+'"/>':'')+'<circle cx="'+p.mx+'" cy="'+p.my+'" r="9" fill="var(--panel)" stroke="var(--wire)"/><text x="'+p.mx+'" y="'+(p.my+4)+'" text-anchor="middle" font-size="12" fill="var(--mut)">×</text></g>'}).join('');
+$('tl').innerHTML=Object.keys(T).filter(vis).map(function(k){var t=T[k];
+return '<g class="term'+(S.sel==k?' sel':'')+'" tabindex="0" role="button" aria-label="'+t.l+'" onclick="hit(\''+k+'\')" onkeydown="if(event.key===\'Enter\')hit(\''+k+'\')"><circle cx="'+t.x+'" cy="'+t.y+'" r="18" fill="transparent"/><circle class="tc" cx="'+t.x+'" cy="'+t.y+'" r="10" style="stroke:'+t.c+'"/></g>'}).join('');
+if(S.led=='burn')hint('⚠ LED 沒有串聯電阻，電流太大，LED 燒壞了！',true);
+else if(Object.keys(bad).length)hint('⚠ 偵測到短路：電池的正負極沒有經過負載就直接相連了。請點擊紅色的線拆除。',true);
+else hint(S.ht)}
+function CK(w){var g=function(k){return k.indexOf('ctrl_')==0||k.indexOf('relay_coil')==0};return g(w.a)&&g(w.b)}
+function hit(k){if((S.m=='1'||S.m=='2')&&!P[S.m]){hint('請先預測 Make your prediction first',true);return}if(!S.sel){S.sel=k;ev();return}
+if(S.sel==k){S.sel=null;ev();return}
+var a=S.sel,dup=S.wires.some(function(w){return(w.a==a&&w.b==k)||(w.a==k&&w.b==a)});
+if(!dup)S.wires.push({id:'w'+Date.now()+Math.floor(Math.random()*999),a:a,b:k});S.sel=null;ev()}
+function del(id){S.wires=S.wires.filter(function(w){return w.id!=id});S.sel=null;ev()}
+function setSw(v){S.sw=v;$('swg').setAttribute('aria-checked',v);$('swt').setAttribute('fill',v?'var(--ok)':'var(--wire)');$('swk').setAttribute('cx',v?20:-20);$('swl').textContent=v?'開':'關'}
+function progress(){var q=S.seen,k=S.coil,l=S.lit,m=String(S.m),no=has('relay_no')&&has('relay_com'),nc=has('relay_nc')&&has('relay_com'),rb=has('load_pos')||has('load_neg');
+var ok=(m=='1'||m=='4')?no&&rb:m=='2'?nc&&rb:m=='3'?no&&!rb:false;
+if(ok){if(m=='2'){if(!k&&l)q.on=1;if(q.on&&k&&!l)q.off=1}else{if(k&&l)q.on=1;if(q.on&&!k&&!l)q.off=1}if(q.on&&q.off)S.done[m]=1}
+$('done').hidden=!S.done[m]}
+function layout(){$('gb').setAttribute('class',S.dev=='bulb'?'':'hid');$('gl').setAttribute('class',S.dev=='led'?'':'hid');$('ovl').setAttribute('class',S.m=='3'||S.m=='5'?'':'hid');$('ovt').textContent=S.m=='5'?'任務四':'任務三';$('swg').setAttribute('class',S.m=='5'?'hid':'');$('pw').setAttribute('class',S.m=='5'?'':'hid');
+$('dev').textContent='負載元件：'+(S.dev=='bulb'?'燈泡':'LED＋電阻')}
+function rst(){}
+var ST={};var P={};
+function setM(n){n=String(n);ST[S.m]={w:S.wires,sw:S.sw,seen:S.seen,ht:S.ht,hi:S.hi,dev:S.dev};var r=ST[n];S.m=n;S.sel=null;S.wires=r?r.w:(n=='2'&&ST['1']?ST['1'].w.filter(CK):[]);S.seen=r?r.seen:{};S.ht=r?r.ht:'';S.hi=r?r.hi:0;rst();
+document.querySelectorAll('#tabs button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.m===n)});
+if(n=='4'||n=='5')S.dev='led';else if(n=='0')S.dev=r?r.dev:'bulb';else S.dev='bulb';
+setSw(r?r.sw:false);
+prune();layout();gl();
+$('hbtn').hidden=!HN[n];$('dev').hidden=n!='0';S.tch=S.rst=false;if(n=='5')S.coil=false;$('b5').hidden=n!='5';$('tch').setAttribute('aria-pressed','false');$('rst5').setAttribute('aria-pressed','false');
+document.querySelector('main>.stage').hidden=$('flow').hidden=$('clr').hidden=n=='o';$('ob').hidden=n!='o';
+if(n=='o')oren();ev()}
+document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){setM(b.dataset.m)}});
+$('clr').onclick=function(){S.wires=[];S.sel=null;ev()};
+$('snd').onclick=function(){S.snd=!S.snd;$('snd').setAttribute('aria-pressed',S.snd);$('snd').textContent='音效：'+(S.snd?'開':'關');tr()};
+$('dev').onclick=function(){S.dev=S.dev=='bulb'?'led':'bulb';prune();layout();ev()};
+$('hbtn').onclick=function(){var h=HN[S.m];if(!h)return;S.ht='💡 提示 '+(S.hi%h.length+1)+'／'+h.length+'：'+h[S.hi%h.length];S.hi++;ev()};
+
+function hold(id,k){var b=$(id),f=function(v){return function(){S[k]=v;b.setAttribute('aria-pressed',v);ev()}};b.onpointerdown=function(e){e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}f(true)()};b.onpointerup=b.onpointercancel=f(false);b.onkeydown=function(e){if((e.key==' '||e.key=='Enter')&&!e.repeat){e.preventDefault();f(true)()}};b.onkeyup=function(e){if(e.key==' '||e.key=='Enter')f(false)()}}hold('tch','tch');hold('rst5','rst');
+$('swg').onclick=function(){setSw(!S.sw);ev()};$('swg').onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();setSw(!S.sw);ev()}};
+var O={on:false,core:'iron',p:false};
+function chips(a){return a.map(function(x){return '<span class="chip '+(x[1]==1?'on':x[1]==2?'bad':'')+'">'+(x[1]==1?'● ':x[1]==2?'✕ ':'○ ')+x[0]+'</span>'}).join('<span class="ar">➜</span>')}
+function oren(){var p=O.on&&O.core=='iron',cl=function(id,c){$(id).setAttribute('class',c)};
+if(p!=O.p){click(p);O.p=p}
+$('obtn').setAttribute('aria-pressed',O.on);$('obtn').textContent=O.on?'放開控制開關':'按下控制開關';
+cl('osw',O.on?'closed':'');cl('ow1','ow c1'+(O.on?' on':''));
+cl('oarm',p?'pulled':'');cl('ofld',p?'on':O.on?'weak':'');cl('ocore',O.core=='wood'?'wood':'');
+
+$('ocl').textContent=O.core=='iron'?'電磁鐵（線圈＋鐵芯）':'線圈＋塑膠棒（不是電磁鐵）';
+var lis=$('ost').children,st=[O.on,p,p,p];
+for(var i=0;i<4;i++){lis[i].className=st[i]?'act':'';$('m'+(i+1)).setAttribute('class','mk'+(st[i]?' on':''))}
+$('omsg').innerHTML=chips([['開關'+(O.on?'打開':'關閉'),O.on?1:0],['線圈'+(O.on?'通電':'沒通電'),O.on?1:0],[p?'鐵片被吸下':'鐵片沒動',p?1:0],['COM 接 '+(p?'NO':'NC'),p?1:0]]);
+$('onote').hidden=!(O.on&&!p);$('onote').textContent='💡 塑膠棒不是鐵磁性材料，電磁鐵太弱，吸不動鐵片。鐵芯能讓磁力強很多。';
+document.querySelectorAll('#ob [data-core]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.core==O.core)})}
+$('obtn').onclick=function(){O.on=!O.on;oren();tr()};
+document.querySelectorAll('#ob [data-core]').forEach(function(b){b.onclick=function(){O.core=b.dataset.core;oren()}});
+$('lng').onclick=function(){L=L?0:1;$('lng').textContent=L?'Language: English only':'Language: 中文 + English';gl();if(S.m=='o')oren();ev()};
+var sv=null;try{sv=JSON.parse(localStorage.getItem('rl1'))}catch(e){}
+if(sv){ST=sv.st||{};P=sv.p||{}}
+setM(sv&&(sv.m=='1'||sv.m=='2'||sv.m=='3'||sv.m=='5'||sv.m=='0')?sv.m:'o');
+</script>
+</body>
+</html>
